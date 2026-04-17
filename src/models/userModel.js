@@ -74,4 +74,32 @@ async function updateUserByID(id, novoNome, novoEmail, novaSenha) {
     return (error) 
   }
 }
+
+async function buscarTarefasPorUsuario(id){
+  try{
+    const result = await  db.query(`SELECT * FROM tarefas WHERE usuario_id = $1`, [id])
+    return result.rows[0] 
+  }
+  catch(error){
+    console.log(error)
+    return error
+  }
+}
+
+async function concluirTarefa(id, usuario_id){
+  try{
+    const query = `UPDATE tarefas SET concluida = TRUE WHERE id = $1 AND usuario_id = $2`;
+    const values = [id, usuario_id];
+    result = await db.query(query, values);
+
+    if(result.rows.length === 0){
+      return{ message: "Tarefa não encontrada" }
+    }
+    return result.rows[0];
+  } catch(error){
+    console.log(error);
+    return error 
+  }
+}
+
 export { createUser, findUserByEmail, updateUserByID, findUserByID};
